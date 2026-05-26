@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Daily Activity Digest</title>
+    <style>
+        /* General Reset */
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        /* Container styling */
+        .wrapper {
+            background-color: #0b0f19;
+            padding: 40px 10px;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            background: rgba(17, 24, 39, 0.95);
+            border-radius: 20px;
+            border: 1px solid rgba(99, 102, 241, 0.15);
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Header Accent Gradient Banner */
+        .header-banner {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #db2777 100%);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header-logo {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* User Profile Bar */
+        .user-profile {
+            background: #111827;
+            padding: 20px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: left;
+        }
+
+        .profile-table td {
+            vertical-align: middle;
+        }
+
+        .avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 50px;
+            border: 2px solid #6366f1;
+            box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.3);
+        }
+
+        .user-info {
+            padding-left: 15px;
+        }
+
+        .user-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #f8fafc;
+            margin: 0;
+        }
+
+        .user-link {
+            font-size: 13px;
+            color: #818cf8;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .digest-date {
+            text-align: right;
+            font-size: 13px;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        /* Stat Cards */
+        .stats-grid {
+            padding: 30px;
+            background-color: #111827;
+        }
+
+        .stat-card {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            width: 22%;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        /* Stat highlights colors */
+        .stat-commits { color: #818cf8; border-top: 3px solid #6366f1; }
+        .stat-prs { color: #c084fc; border-top: 3px solid #a855f7; }
+        .stat-issues { color: #f472b6; border-top: 3px solid #ec4899; }
+        .stat-stars { color: #fbbf24; border-top: 3px solid #f59e0b; }
+
+        /* Main Content List */
+        .content-area {
+            padding: 10px 30px 40px 30px;
+            background-color: #111827;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #94a3b8;
+            margin: 30px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+        }
+
+        /* Feed items list */
+        .activity-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .activity-item {
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: rgba(30, 41, 59, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            margin-bottom: 10px;
+        }
+
+        .activity-repo {
+            font-size: 12px;
+            font-weight: 700;
+            color: #818cf8;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .activity-desc {
+            font-size: 14px;
+            color: #e2e8f0;
+            line-height: 1.4;
+            font-weight: 500;
+        }
+
+        .activity-meta {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .activity-link {
+            color: #6366f1;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .activity-link:hover {
+            text-decoration: underline;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-opened { background-color: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .badge-merged { background-color: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+        .badge-closed { background-color: rgba(239, 68, 68, 0.15); color: #f87171; }
+        .badge-commit { background-color: rgba(99, 102, 241, 0.15); color: #818cf8; }
+
+        /* No activity empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(30, 41, 59, 0.2);
+            border-radius: 12px;
+            border: 1px dashed rgba(255, 255, 255, 0.08);
+        }
+
+        .empty-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            color: #64748b;
+        }
+
+        .empty-text {
+            font-size: 15px;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        /* Footer styling */
+        .footer {
+            background-color: #0b0f19;
+            padding: 30px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .footer-text {
+            font-size: 12px;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .footer-text a {
+            color: #818cf8;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="container">
+            <!-- Header Banner -->
+            <div class="header-banner">
+                <div class="header-logo">GitHub Daily Digest</div>
+                <div class="header-subtitle">Your 24-Hour Code Summary</div>
+            </div>
+
+            <!-- Profile and Date Bar -->
+            <div class="user-profile">
+                <table class="profile-table">
+                    <tr>
+                        <td style="width: 60px;">
+                            <img src="{{avatar_url}}" alt="{{username}}" class="avatar">
+                        </td>
+                        <td class="user-info">
+                            <h2 class="user-name">{{username}}</h2>
+                            <a href="https://github.com/{{username}}" target="_blank" class="user-link">view github profile &rarr;</a>
+                        </td>
+                        <td class="digest-date">
+                            <strong>Date:</strong> {{date}}<br>
+                            <span style="color: #64748b; font-size: 11px;">Time Window: 24h</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Stats Dashboard Grid -->
+            <div class="stats-grid">
+                <table style="width: 100%;">
+                    <tr>
+                        <td class="stat-card stat-commits">
+                            <div class="stat-value">{{commits_count}}</div>
+                            <div class="stat-label">Commits</div>
+                        </td>
+                        <td style="width: 4%;"></td>
+                        <td class="stat-card stat-prs">
+                            <div class="stat-value">{{prs_count}}</div>
+                            <div class="stat-label">Pull Requests</div>
+                        </td>
+                        <td style="width: 4%;"></td>
+                        <td class="stat-card stat-issues">
+                            <div class="stat-value">{{issues_count}}</div>
+                            <div class="stat-label">Issues</div>
+                        </td>
+                        <td style="width: 4%;"></td>
+                        <td class="stat-card stat-stars">
+                            <div class="stat-value">{{stars_count}}</div>
+                            <div class="stat-label">Stars</div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Activity Details Area -->
+            <div class="content-area">
+                <!-- Commits Section -->
+                {{commits_section}}
+
+                <!-- Pull Requests Section -->
+                {{prs_section}}
+
+                <!-- Issues Section -->
+                {{issues_section}}
+
+                <!-- Stars Section -->
+                {{stars_section}}
+
+                <!-- Fallback No Activity Section -->
+                {{no_activity_section}}
+            </div>
+
+            <!-- Email Footer -->
+            <div class="footer">
+                <p class="footer-text">
+                    This email is an automated report compiled by your <strong>GitHub Activity Digest Bot</strong>.<br>
+                    Saved in Local SQLite Registry: <code>digest.db</code> | Unique Run: {{date}}<br>
+                    Need changes? Customize your scheduler or configurations in the bot settings.<br>
+                    <span style="margin-top: 10px; display: inline-block;">Built with Python, SQLite, and 🤍</span>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
